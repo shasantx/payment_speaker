@@ -133,7 +133,7 @@ fun OnboardingScreen(
 }
 
 /**
- * Step 1 — Sangeet obsidian welcome screen with the Electric Yellow studio soundbox hero.
+ * Step 1 — Obsidian welcome screen with the Electric Yellow acoustic soundbox hero.
  */
 @Composable
 private fun WelcomePage(onContinue: () -> Unit) {

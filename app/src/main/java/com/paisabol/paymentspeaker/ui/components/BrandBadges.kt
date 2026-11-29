@@ -71,7 +71,7 @@ fun sourceDotColor(source: PaymentSource): Color = when (source) {
 }
 
 /**
- * Clean Sangeet dark monogram badge with a 6dp toned source marker.
+ * Clean dark monogram badge with a 6dp toned source marker.
  */
 @Composable
 fun PaymentSourceAvatar(
@@ -190,7 +190,7 @@ enum class MainTab(val label: String, val icon: ImageVector) {
 }
 
 /**
- * Sangeet-style floating 120Hz pill bottom dock with vibrant Electric Yellow active pill.
+ * Floating 120Hz pill bottom dock with vibrant Electric Yellow active pill.
  */
 @Composable
 fun MinimalBottomDock(

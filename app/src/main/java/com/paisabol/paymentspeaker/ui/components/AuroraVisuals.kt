@@ -62,7 +62,7 @@ import com.paisabol.paymentspeaker.ui.theme.YellowTint
 val StandardEaseOut = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
 
 /**
- * Sangeet-inspired obsidian hero deck with optical hairline border, top yellow accent rim,
+ * Obsidian acoustic hero deck with optical hairline border, top yellow accent rim,
  * and subtle perforated acoustic speaker grille.
  */
 @Composable
@@ -144,10 +144,10 @@ fun HeroSpeakerCard(
 }
 
 /**
- * Sangeet-style 3-bar live animated equalizer in Electric Yellow for active TTS announcements.
+ * 3-bar live animated acoustic equalizer in Electric Yellow for active TTS announcements.
  */
 @Composable
-fun SangeetEqualizerBars(
+fun AcousticEqualizerBars(
     color: Color = YellowAccent,
     modifier: Modifier = Modifier
 ) {
@@ -205,7 +205,7 @@ enum class PillButtonVariant {
 }
 
 /**
- * Sangeet-style 9999px glossy pill action button with crisp top highlight lip.
+ * Full-pill action button with crisp hairline border and Electric Yellow / Obsidian variants.
  */
 @Composable
 fun PrimaryActionButton(
@@ -310,7 +310,7 @@ fun PrimaryActionButton(
 }
 
 /**
- * Sangeet obsidian control tile with 14dp radius, crisp hairline, and Electric Yellow active state.
+ * Obsidian control tile with 14dp radius, crisp hairline, and Electric Yellow active state.
  */
 @Composable
 fun QuickActionTile(
@@ -371,7 +371,7 @@ fun QuickActionTile(
 }
 
 /**
- * Sangeet circular orb top header button (.dhun-glass-orb style).
+ * Circular obsidian orb top header button with crisp hairline border.
  */
 @Composable
 fun TopIconButton(

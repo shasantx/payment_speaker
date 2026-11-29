@@ -15,7 +15,7 @@ val PlusJakartaSans = FontFamily(
     Font(R.font.plus_jakarta_sans_bold, FontWeight.Bold)
 )
 
-// Crisp Sangeet-grade typography with Plus Jakarta Sans & tabular figures
+// Crisp typography with Plus Jakarta Sans & tabular figures
 val PaisaBolTypography = Typography(
     displayLarge = TextStyle(
         fontFamily = PlusJakartaSans,

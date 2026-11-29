@@ -7,8 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [1.2.0] - 2026-11-29
 
 ### Added
-- **Sangeet-Inspired Obsidian & Electric Yellow UI (`#0F0F0F` / `#FFD600`)**: Floating pill bottom dock with vibrant Electric Yellow active pill, circular orb top header actions, pill-shaped CTAs and filter chips, and live 3-bar animated yellow equalizer bars during active TTS announcements.
-- **Studio Brand Identity**: New obsidian & golden liquid-silk app logo (`assets/logo.png`), matching Android adaptive launcher icon, Android 12+ dark splash screen (`#0F0F0F`), widescreen GitHub banner (`assets/banner.png`), and updated app screenshots.
+- **Obsidian & Electric Yellow UI (`#0F0F0F` / `#FFD600`)**: Floating pill bottom dock with vibrant Electric Yellow active pill, circular orb top header actions, pill-shaped CTAs and filter chips, and live 3-bar animated yellow equalizer bars during active TTS announcements.
+- **Original Hardware-Fintech Brand Identity**: New precision acoustic obsidian & Electric Yellow app logo (`assets/logo.png`), matching Android adaptive launcher icon, Android 12+ dark splash screen (`#0F0F0F`), widescreen GitHub banner (`assets/banner.png`), and updated app screenshots.
 - **Notification Shade Turn-Off Action**: Persistent foreground service notification now includes a one-tap **Turn off** action that disables the speaker, stops active TTS, and exits the foreground service cleanly.
 - **Live TTS Status & Active Locale Indicator**: Displays real-time TTS speaking state, active voice locale (`ne-NP` / `hi-IN` / `en-IN`), inline error recovery alerts, and a quick **Stop** toggle on the Test voice tile.
 

@@ -2,18 +2,18 @@ package com.paisabol.paymentspeaker.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Sangeet Obsidian Dark Surface Ramp (#0F0F0F / #141414 / #181818 / #282828)
+// Deep Obsidian Dark Surface Ramp (#0F0F0F / #141414 / #181818 / #282828)
 val BgCanvas = Color(0xFF0F0F0F)
 val BgDock = Color(0xFF141414)
 val SurfaceCard = Color(0xFF181818)
 val SurfaceRaised = Color(0xFF282828)
 
-// Crisp optical glass hairline borders & top specular highlight
+// Crisp optical hairline borders & top specular highlight
 val Hairline = Color(0x1AFFFFFF)        // rgba(255, 255, 255, 0.10)
 val HairlineStrong = Color(0x26FFFFFF)  // rgba(255, 255, 255, 0.15)
 val TopSpecular = Color(0x38FFFFFF)     // subtle top lip sheen
 
-// Three neutral text roles (exact Sangeet contrast hierarchy)
+// Three neutral text roles (high-contrast dark ramp)
 val InkPrimary = Color(0xFFFFFFFF)
 val InkSecondary = Color(0xFFAAAAAA)
 val InkMuted = Color(0xFF717171)

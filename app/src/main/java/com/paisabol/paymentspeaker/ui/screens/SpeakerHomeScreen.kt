@@ -73,7 +73,7 @@ import com.paisabol.paymentspeaker.ui.components.PaymentListRow
 import com.paisabol.paymentspeaker.ui.components.PillButtonVariant
 import com.paisabol.paymentspeaker.ui.components.PrimaryActionButton
 import com.paisabol.paymentspeaker.ui.components.QuickActionTile
-import com.paisabol.paymentspeaker.ui.components.SangeetEqualizerBars
+import com.paisabol.paymentspeaker.ui.components.AcousticEqualizerBars
 import com.paisabol.paymentspeaker.ui.components.TopIconButton
 import com.paisabol.paymentspeaker.ui.theme.BgCanvas
 import com.paisabol.paymentspeaker.ui.theme.DangerRed
@@ -133,7 +133,7 @@ fun SpeakerHomeScreen(
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
-        // Sangeet-style Brand Top Bar
+        // Brand Top Bar
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -239,7 +239,7 @@ fun SpeakerHomeScreen(
             }
         }
 
-        // Sangeet Obsidian Hero Soundbox Card
+        // Obsidian Hero Soundbox Card
         item {
             HeroSpeakerCard(active = isLive, speaking = ttsStatus.isSpeaking) {
                 Column(
@@ -274,7 +274,7 @@ fun SpeakerHomeScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             if (ttsStatus.isSpeaking) {
-                                SangeetEqualizerBars(color = YellowAccent)
+                                AcousticEqualizerBars(color = YellowAccent)
                             } else {
                                 Box(
                                     modifier = Modifier
@@ -370,7 +370,7 @@ fun SpeakerHomeScreen(
             }
         }
 
-        // Explicit Start (Turn on) / Stop (Turn off) Sangeet Yellow Pill Controls
+        // Explicit Start (Turn on) / Stop (Turn off) Yellow Pill Controls
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),

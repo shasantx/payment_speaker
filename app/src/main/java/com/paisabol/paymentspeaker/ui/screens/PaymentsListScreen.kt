@@ -131,7 +131,7 @@ fun PaymentsListScreen(
             .background(BgCanvas)
             .statusBarsPadding()
     ) {
-        // Sangeet-style Header
+        // Header
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -178,7 +178,7 @@ fun PaymentsListScreen(
             }
         }
 
-        // Sangeet Spotlight-style Pill Search Bar
+        // Pill Search Bar
         AnimatedVisibility(visible = searchVisible) {
             OutlinedTextField(
                 value = searchQuery,
@@ -202,7 +202,7 @@ fun PaymentsListScreen(
             )
         }
 
-        // Sangeet 9999px Yellow Filter Pills
+        // Electric Yellow Filter Pills
         LazyRow(
             contentPadding = PaddingValues(horizontal = 20.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),

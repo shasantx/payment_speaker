@@ -4,24 +4,57 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Pure white geometric speaker body matching PaisaBol studio logo -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M32,46.5 L40.5,46.5 L53,35.5 L53,72.5 L40.5,61.5 L32,61.5 Z" />
-
-    <!-- Inner soundwave arc -->
+    <!-- Electric Yellow open acoustic ring -->
     <path
         android:fillColor="#00000000"
-        android:pathData="M59.5,44.5 A13.5,13.5 0 0,1 59.5,63.5"
+        android:pathData="M65.5,38.5 A21,21 0 1,0 65.5,69.5"
         android:strokeWidth="4.2"
-        android:strokeColor="#FFFFFF"
+        android:strokeColor="#FFD600"
         android:strokeLineCap="butt" />
 
-    <!-- Outer soundwave arc -->
+    <!-- 4 vertical acoustic pulse bars inside the ring -->
     <path
         android:fillColor="#00000000"
-        android:pathData="M66,38.5 A21.5,21.5 0 0,1 66,69.5"
-        android:strokeWidth="4.2"
+        android:pathData="M39,50 L39,58"
+        android:strokeWidth="3.8"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M45.5,45.5 L45.5,62.5"
+        android:strokeWidth="3.8"
+        android:strokeColor="#FFD600"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M52,42 L52,66"
+        android:strokeWidth="3.8"
+        android:strokeColor="#FFD600"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M58.5,50 L58.5,58"
+        android:strokeWidth="3.8"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
+
+    <!-- Concentric broadcast wave arcs -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M64.5,43.5 A15.5,15.5 0 0,1 64.5,64.5"
+        android:strokeWidth="3.4"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="butt" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M70,38.5 A22.5,22.5 0 0,1 70,69.5"
+        android:strokeWidth="3.4"
+        android:strokeColor="#FFD600"
+        android:strokeLineCap="butt" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M75.5,33.5 A29.5,29.5 0 0,1 75.5,74.5"
+        android:strokeWidth="3.4"
         android:strokeColor="#FFFFFF"
         android:strokeLineCap="butt" />
 </vector>
