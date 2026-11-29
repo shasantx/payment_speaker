@@ -5,10 +5,10 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 
 private val PaisaBolDarkScheme = darkColorScheme(
-    primary = InkPrimary,
-    onPrimary = BgCanvas,
-    secondary = BrassAccent,
-    onSecondary = BgCanvas,
+    primary = YellowAccent,
+    onPrimary = OnYellowInk,
+    secondary = YellowDeep,
+    onSecondary = OnYellowInk,
     background = BgCanvas,
     onBackground = InkPrimary,
     surface = SurfaceCard,

@@ -13,6 +13,7 @@ import com.paisabol.paymentspeaker.model.PaymentSource
 import com.paisabol.paymentspeaker.model.SpeechLanguage
 import com.paisabol.paymentspeaker.service.PaymentNotificationListener
 import com.paisabol.paymentspeaker.service.PaymentSpeakerForegroundService
+import com.paisabol.paymentspeaker.service.TtsStatus
 import com.paisabol.paymentspeaker.util.PermissionHelper
 import com.paisabol.paymentspeaker.util.PermissionStatus
 import kotlinx.coroutines.Dispatchers
@@ -39,6 +40,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     val settings: StateFlow<AppSettings> = settingsStore.settings
     val payments: StateFlow<List<PaymentRecord>> = database.payments
+    val ttsStatus: StateFlow<TtsStatus> = speechEngine.status
+    val isServiceRunning: StateFlow<Boolean> = PaymentSpeakerForegroundService.isRunning
+    val isListenerConnected: StateFlow<Boolean> = PaymentNotificationListener.isConnected
 
     private val _permissionStatus = MutableStateFlow(PermissionHelper.checkStatus(application))
     val permissionStatus: StateFlow<PermissionStatus> = _permissionStatus.asStateFlow()
@@ -59,6 +63,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun refreshPermissions() {
         dayRefreshTrigger.value = startOfTodayMillis()
+        speechEngine.reinitializeIfNeeded()
         val status = PermissionHelper.checkStatus(app)
         _permissionStatus.value = status
         syncForegroundService(settings.value.speakerEnabled, status)
@@ -80,10 +85,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         settingsStore.setSpeakerEnabled(enabled)
         if (!enabled) {
             speechEngine.stopSpeaking()
+        } else {
+            speechEngine.reinitializeIfNeeded()
         }
         val status = PermissionHelper.checkStatus(app)
         _permissionStatus.value = status
         syncForegroundService(enabled, status)
+    }
+
+    fun stopVoice() {
+        speechEngine.stopSpeaking()
     }
 
     fun cycleLanguage() {

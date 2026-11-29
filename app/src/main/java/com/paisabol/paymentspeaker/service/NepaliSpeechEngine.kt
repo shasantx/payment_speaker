@@ -9,9 +9,20 @@ import android.os.PowerManager
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import com.paisabol.paymentspeaker.model.SpeechLanguage
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.ConcurrentLinkedQueue
+
+data class TtsStatus(
+    val isReady: Boolean = false,
+    val isSpeaking: Boolean = false,
+    val activeLocaleTag: String = "ne-NP",
+    val errorMessage: String? = null,
+    val lastSpokenText: String? = null
+)
 
 class NepaliSpeechEngine(context: Context) : TextToSpeech.OnInitListener {
 
@@ -19,16 +30,19 @@ class NepaliSpeechEngine(context: Context) : TextToSpeech.OnInitListener {
     private val audioManager = appContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private val powerManager = appContext.getSystemService(Context.POWER_SERVICE) as PowerManager
 
+    private val lock = Any()
+    private val ttsExecutor = java.util.concurrent.Executors.newSingleThreadExecutor()
     private var tts: TextToSpeech? = null
-    @Volatile
     private var initialized = false
+    private var initializing = false
 
     private data class QueuedSpeech(
         val text: String,
         val language: SpeechLanguage,
         val speechRate: Float,
         val boostVolume: Boolean,
-        val flush: Boolean
+        val flush: Boolean,
+        val retried: Boolean = false
     )
 
     private val pendingQueue = ConcurrentLinkedQueue<QueuedSpeech>()
@@ -37,44 +51,97 @@ class NepaliSpeechEngine(context: Context) : TextToSpeech.OnInitListener {
     private var activeFocusRequest: AudioFocusRequest? = null
     private var activeWakeLock: PowerManager.WakeLock? = null
 
+    private val _status = MutableStateFlow(TtsStatus())
+    val status: StateFlow<TtsStatus> = _status.asStateFlow()
+
     init {
-        tts = TextToSpeech(appContext, this)
+        initEngineLocked()
+    }
+
+    private fun initEngineLocked() {
+        if (initializing) return
+        initializing = true
+        initialized = false
+        runCatching {
+            tts = TextToSpeech(appContext, this)
+        }.onFailure {
+            initializing = false
+            initialized = false
+            tts = null
+            _status.value = _status.value.copy(
+                isReady = false,
+                isSpeaking = false,
+                errorMessage = "Text-to-speech engine unavailable on this device"
+            )
+        }
+    }
+
+    fun reinitializeIfNeeded() {
+        ttsExecutor.execute {
+            synchronized(lock) {
+                if (!initialized && !initializing) {
+                    initEngineLocked()
+                }
+            }
+        }
     }
 
     override fun onInit(status: Int) {
-        if (status == TextToSpeech.SUCCESS) {
-            tts?.setAudioAttributes(
-                AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_MEDIA)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                    .build()
-            )
-            tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-                override fun onStart(utteranceId: String?) {}
+        ttsExecutor.execute {
+            synchronized(lock) {
+                initializing = false
+                val engine = tts
+                if (status == TextToSpeech.SUCCESS && engine != null) {
+                    engine.setAudioAttributes(
+                        AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_MEDIA)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                            .build()
+                    )
+                    engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                        override fun onStart(utteranceId: String?) {
+                            synchronized(lock) {
+                                _status.value = _status.value.copy(isSpeaking = true, errorMessage = null)
+                            }
+                        }
 
-                override fun onDone(utteranceId: String?) {
-                    onUtteranceFinished(utteranceId)
-                }
+                        override fun onDone(utteranceId: String?) {
+                            onUtteranceFinished(utteranceId)
+                        }
 
-                override fun onStop(utteranceId: String?, interrupted: Boolean) {
-                    onUtteranceFinished(utteranceId)
-                }
+                        override fun onStop(utteranceId: String?, interrupted: Boolean) {
+                            onUtteranceFinished(utteranceId)
+                        }
 
-                @Deprecated("Deprecated in Java")
-                override fun onError(utteranceId: String?) {
-                    onUtteranceFinished(utteranceId)
-                }
+                        @Deprecated("Deprecated in Java")
+                        override fun onError(utteranceId: String?) {
+                            onUtteranceFinished(utteranceId)
+                        }
 
-                override fun onError(utteranceId: String?, errorCode: Int) {
-                    onUtteranceFinished(utteranceId)
+                        override fun onError(utteranceId: String?, errorCode: Int) {
+                            onUtteranceFinished(utteranceId)
+                        }
+                    })
+                    initialized = true
+                    val detectedLocale = detectPreferredLocaleTag(engine)
+                    _status.value = _status.value.copy(
+                        isReady = true,
+                        activeLocaleTag = detectedLocale,
+                        errorMessage = null
+                    )
+                    drainQueueLocked()
+                } else {
+                    initialized = false
+                    runCatching { tts?.shutdown() }
+                    tts = null
+                    pendingQueue.clear()
+                    _status.value = _status.value.copy(
+                        isReady = false,
+                        isSpeaking = false,
+                        errorMessage = "Install Google Speech Services or enable a TTS voice in settings"
+                    )
                 }
-            })
-            initialized = true
-            drainQueue()
-        } else {
-            initialized = false
-            tts = null
-            pendingQueue.clear()
+            }
         }
     }
 
@@ -87,32 +154,35 @@ class NepaliSpeechEngine(context: Context) : TextToSpeech.OnInitListener {
     ) {
         if (text.isBlank()) return
         val item = QueuedSpeech(text, language, speechRate, boostVolume, flush)
-        if (!initialized) {
-            if (flush) pendingQueue.clear()
-            while (pendingQueue.size >= MAX_PENDING_ITEMS) {
-                pendingQueue.poll()
+        ttsExecutor.execute {
+            synchronized(lock) {
+                if (!initialized || tts == null) {
+                    if (flush) pendingQueue.clear()
+                    while (pendingQueue.size >= MAX_PENDING_ITEMS) {
+                        pendingQueue.poll()
+                    }
+                    pendingQueue.add(item)
+                    if (!initializing) {
+                        initEngineLocked()
+                    }
+                    return@execute
+                }
+                speakInternalLocked(item)
             }
-            pendingQueue.add(item)
-            if (tts == null) {
-                tts = TextToSpeech(appContext, this)
-            }
-            return
         }
-        speakInternal(item)
     }
 
-    private fun drainQueue() {
+    private fun drainQueueLocked() {
         while (true) {
             val next = pendingQueue.poll() ?: break
-            speakInternal(next)
+            speakInternalLocked(next)
         }
     }
 
-    @Synchronized
-    private fun speakInternal(item: QueuedSpeech) {
+    private fun speakInternalLocked(item: QueuedSpeech) {
         val engine = tts ?: return
 
-        val effectiveText = configureLocaleAndGetText(engine, item.text, item.language)
+        val (effectiveText, appliedLocale) = configureLocaleAndGetText(engine, item.text, item.language)
         engine.setSpeechRate(item.speechRate.coerceIn(0.65f, 1.35f))
         engine.setPitch(1.0f)
 
@@ -121,28 +191,70 @@ class NepaliSpeechEngine(context: Context) : TextToSpeech.OnInitListener {
             activeUtteranceIds.clear()
         }
         activeUtteranceIds.add(utteranceId)
-        acquireAudioAndWakeLock(item.boostVolume)
+        acquireAudioAndWakeLockLocked(item.boostVolume)
+
+        _status.value = _status.value.copy(
+            isReady = true,
+            isSpeaking = true,
+            activeLocaleTag = appliedLocale,
+            lastSpokenText = effectiveText,
+            errorMessage = null
+        )
 
         val params = Bundle().apply {
             putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_MUSIC)
             putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f)
         }
         val queueMode = if (item.flush) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
-        val result = engine.speak(effectiveText, queueMode, params, utteranceId)
+        val result = runCatching {
+            engine.speak(effectiveText, queueMode, params, utteranceId)
+        }.getOrDefault(TextToSpeech.ERROR)
+
         if (result == TextToSpeech.ERROR) {
-            onUtteranceFinished(utteranceId)
+            activeUtteranceIds.remove(utteranceId)
+            if (activeUtteranceIds.isEmpty()) {
+                releaseAudioAndWakeLockLocked()
+                _status.value = _status.value.copy(isSpeaking = false)
+            }
+            // Recover automatically once if the system TTS binder died after long background uptime
+            if (!item.retried) {
+                runCatching { tts?.shutdown() }
+                tts = null
+                initialized = false
+                initializing = false
+                pendingQueue.add(item.copy(retried = true))
+                initEngineLocked()
+            } else {
+                _status.value = _status.value.copy(
+                    errorMessage = "Could not speak right now. Check TTS voice settings."
+                )
+            }
         }
     }
 
-    @Synchronized
     private fun onUtteranceFinished(utteranceId: String?) {
-        if (utteranceId != null) {
-            activeUtteranceIds.remove(utteranceId)
-        } else {
-            activeUtteranceIds.clear()
+        synchronized(lock) {
+            if (utteranceId != null) {
+                activeUtteranceIds.remove(utteranceId)
+            } else {
+                activeUtteranceIds.clear()
+            }
+            if (activeUtteranceIds.isEmpty()) {
+                releaseAudioAndWakeLockLocked()
+                _status.value = _status.value.copy(isSpeaking = false)
+            }
         }
-        if (activeUtteranceIds.isEmpty()) {
-            releaseAudioAndWakeLock()
+    }
+
+    private fun detectPreferredLocaleTag(engine: TextToSpeech): String {
+        val nepaliLocale = Locale.Builder().setLanguage("ne").setRegion("NP").build()
+        val hindiLocale = Locale.Builder().setLanguage("hi").setRegion("IN").build()
+        val indianEnglishLocale = Locale.Builder().setLanguage("en").setRegion("IN").build()
+        return when {
+            engine.isLanguageAvailable(nepaliLocale) >= TextToSpeech.LANG_AVAILABLE -> "ne-NP"
+            engine.isLanguageAvailable(hindiLocale) >= TextToSpeech.LANG_AVAILABLE -> "hi-IN"
+            engine.isLanguageAvailable(indianEnglishLocale) >= TextToSpeech.LANG_AVAILABLE -> "en-IN"
+            else -> Locale.getDefault().toLanguageTag()
         }
     }
 
@@ -150,7 +262,7 @@ class NepaliSpeechEngine(context: Context) : TextToSpeech.OnInitListener {
         engine: TextToSpeech,
         text: String,
         language: SpeechLanguage
-    ): String {
+    ): Pair<String, String> {
         val nepaliLocale = Locale.Builder().setLanguage("ne").setRegion("NP").build()
         val hindiLocale = Locale.Builder().setLanguage("hi").setRegion("IN").build()
         val indianEnglishLocale = Locale.Builder().setLanguage("en").setRegion("IN").build()
@@ -158,29 +270,39 @@ class NepaliSpeechEngine(context: Context) : TextToSpeech.OnInitListener {
         return when (language) {
             SpeechLanguage.NEPALI -> {
                 when {
-                    trySetLocale(engine, nepaliLocale) -> text
-                    trySetLocale(engine, hindiLocale) -> text
+                    trySetLocale(engine, nepaliLocale) -> text to "ne-NP"
+                    trySetLocale(engine, hindiLocale) -> text to "hi-IN"
                     else -> {
-                        if (!trySetLocale(engine, indianEnglishLocale) && !trySetLocale(engine, Locale.US)) {
-                            trySetLocale(engine, Locale.getDefault())
+                        val tag = when {
+                            trySetLocale(engine, indianEnglishLocale) -> "en-IN"
+                            trySetLocale(engine, Locale.US) -> "en-US"
+                            else -> {
+                                trySetLocale(engine, Locale.getDefault())
+                                Locale.getDefault().toLanguageTag()
+                            }
                         }
-                        transliterateBasicNepaliFallback(text)
+                        transliterateBasicNepaliFallback(text) to tag
                     }
                 }
             }
             SpeechLanguage.ROMAN_NEPALI, SpeechLanguage.ENGLISH -> {
-                if (!trySetLocale(engine, indianEnglishLocale) && !trySetLocale(engine, Locale.US)) {
-                    trySetLocale(engine, Locale.getDefault())
+                val tag = when {
+                    trySetLocale(engine, indianEnglishLocale) -> "en-IN"
+                    trySetLocale(engine, Locale.US) -> "en-US"
+                    else -> {
+                        trySetLocale(engine, Locale.getDefault())
+                        Locale.getDefault().toLanguageTag()
+                    }
                 }
-                text
+                text to tag
             }
         }
     }
 
     private fun trySetLocale(engine: TextToSpeech, locale: Locale): Boolean {
-        val avail = engine.isLanguageAvailable(locale)
+        val avail = runCatching { engine.isLanguageAvailable(locale) }.getOrDefault(TextToSpeech.LANG_NOT_SUPPORTED)
         if (avail < TextToSpeech.LANG_AVAILABLE) return false
-        val applied = engine.setLanguage(locale)
+        val applied = runCatching { engine.setLanguage(locale) }.getOrDefault(TextToSpeech.LANG_NOT_SUPPORTED)
         return applied >= TextToSpeech.LANG_AVAILABLE
     }
 
@@ -198,8 +320,7 @@ class NepaliSpeechEngine(context: Context) : TextToSpeech.OnInitListener {
             .replace("प्राप्त भयो", "prapta bhayo")
     }
 
-    @Synchronized
-    private fun acquireAudioAndWakeLock(boostVolume: Boolean) {
+    private fun acquireAudioAndWakeLockLocked(boostVolume: Boolean) {
         if (activeWakeLock == null || activeWakeLock?.isHeld == false) {
             activeWakeLock = powerManager.newWakeLock(
                 PowerManager.PARTIAL_WAKE_LOCK,
@@ -209,7 +330,6 @@ class NepaliSpeechEngine(context: Context) : TextToSpeech.OnInitListener {
                 acquire(15_000L)
             }
         } else {
-            // Extend timeout when consecutive payments queue back-to-back
             runCatching { activeWakeLock?.acquire(15_000L) }
         }
 
@@ -239,8 +359,7 @@ class NepaliSpeechEngine(context: Context) : TextToSpeech.OnInitListener {
         }
     }
 
-    @Synchronized
-    private fun releaseAudioAndWakeLock() {
+    private fun releaseAudioAndWakeLockLocked() {
         previousVolume?.let { prev ->
             runCatching {
                 audioManager.setStreamVolume(AudioManager.STREAM_MUSIC, prev, 0)
@@ -259,21 +378,31 @@ class NepaliSpeechEngine(context: Context) : TextToSpeech.OnInitListener {
         }
     }
 
-    @Synchronized
     fun stopSpeaking() {
-        pendingQueue.clear()
-        activeUtteranceIds.clear()
-        runCatching { tts?.stop() }
-        releaseAudioAndWakeLock()
+        _status.value = _status.value.copy(isSpeaking = false)
+        ttsExecutor.execute {
+            synchronized(lock) {
+                pendingQueue.clear()
+                activeUtteranceIds.clear()
+                runCatching { tts?.stop() }
+                releaseAudioAndWakeLockLocked()
+                _status.value = _status.value.copy(isSpeaking = false)
+            }
+        }
     }
 
     fun shutdown() {
-        activeUtteranceIds.clear()
-        releaseAudioAndWakeLock()
-        tts?.stop()
-        tts?.shutdown()
-        tts = null
-        initialized = false
+        synchronized(lock) {
+            pendingQueue.clear()
+            activeUtteranceIds.clear()
+            releaseAudioAndWakeLockLocked()
+            runCatching { tts?.stop() }
+            runCatching { tts?.shutdown() }
+            tts = null
+            initialized = false
+            initializing = false
+            _status.value = _status.value.copy(isReady = false, isSpeaking = false)
+        }
     }
 
     companion object {

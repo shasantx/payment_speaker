@@ -4,6 +4,19 @@ All notable changes to **PaisaBol — Nepali Payment Speaker** will be documente
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-11-29
+
+### Added
+- **Sangeet-Inspired Obsidian & Electric Yellow UI (`#0F0F0F` / `#FFD600`)**: Floating pill bottom dock with vibrant Electric Yellow active pill, circular orb top header actions, pill-shaped CTAs and filter chips, and live 3-bar animated yellow equalizer bars during active TTS announcements.
+- **Studio Brand Identity**: New obsidian & golden liquid-silk app logo (`assets/logo.png`), matching Android adaptive launcher icon, Android 12+ dark splash screen (`#0F0F0F`), widescreen GitHub banner (`assets/banner.png`), and updated app screenshots.
+- **Notification Shade Turn-Off Action**: Persistent foreground service notification now includes a one-tap **Turn off** action that disables the speaker, stops active TTS, and exits the foreground service cleanly.
+- **Live TTS Status & Active Locale Indicator**: Displays real-time TTS speaking state, active voice locale (`ne-NP` / `hi-IN` / `en-IN`), inline error recovery alerts, and a quick **Stop** toggle on the Test voice tile.
+
+### Fixed
+- Moved all `TextToSpeech` initialization, locale probing, and speech calls onto a dedicated background executor in `NepaliSpeechEngine` so cold-start TTS binder IPC never blocks the UI thread.
+- Added automatic one-shot TTS re-initialization recovery if the system TTS engine disconnects after long background uptime.
+- Exposed live `StateFlow` tracking on `PaymentSpeakerForegroundService` and `PaymentNotificationListener` and verified Turn on / Turn off foreground service lifecycle end-to-end on Android.
+
 ## [1.1.0] - 2026-11-25
 
 ### Added

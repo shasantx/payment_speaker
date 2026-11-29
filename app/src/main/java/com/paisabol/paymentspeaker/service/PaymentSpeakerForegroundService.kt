@@ -13,7 +13,11 @@ import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.paisabol.paymentspeaker.MainActivity
+import com.paisabol.paymentspeaker.PaisaBolApp
 import com.paisabol.paymentspeaker.R
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 class PaymentSpeakerForegroundService : Service() {
 
@@ -23,6 +27,16 @@ class PaymentSpeakerForegroundService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_STOP) {
+            val app = applicationContext as? PaisaBolApp
+            app?.settingsStore?.setSpeakerEnabled(false)
+            app?.speechEngine?.stopSpeaking()
+            stopForeground(STOP_FOREGROUND_REMOVE)
+            _isRunning.value = false
+            stopSelf()
+            return START_NOT_STICKY
+        }
+
         val notification = buildNotification()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             startForeground(
@@ -33,7 +47,13 @@ class PaymentSpeakerForegroundService : Service() {
         } else {
             startForeground(NOTIFICATION_ID, notification)
         }
+        _isRunning.value = true
         return START_STICKY
+    }
+
+    override fun onDestroy() {
+        _isRunning.value = false
+        super.onDestroy()
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -65,6 +85,16 @@ class PaymentSpeakerForegroundService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
+        val stopIntent = Intent(this, PaymentSpeakerForegroundService::class.java).apply {
+            action = ACTION_STOP
+        }
+        val stopPendingIntent = PendingIntent.getService(
+            this,
+            1,
+            stopIntent,
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_speaker_notification)
             .setContentTitle(getString(R.string.fgs_notification_title))
@@ -73,12 +103,17 @@ class PaymentSpeakerForegroundService : Service() {
             .setSilent(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setContentIntent(pendingIntent)
+            .addAction(0, getString(R.string.action_turn_off), stopPendingIntent)
             .build()
     }
 
     companion object {
         private const val CHANNEL_ID = "paisabol_speaker_active"
         private const val NOTIFICATION_ID = 2026
+        private const val ACTION_STOP = "com.paisabol.paymentspeaker.ACTION_STOP_SPEAKER"
+
+        private val _isRunning = MutableStateFlow(false)
+        val isRunning: StateFlow<Boolean> = _isRunning.asStateFlow()
 
         fun start(context: Context) {
             val intent = Intent(context, PaymentSpeakerForegroundService::class.java)
@@ -88,6 +123,7 @@ class PaymentSpeakerForegroundService : Service() {
         }
 
         fun stop(context: Context) {
+            _isRunning.value = false
             val intent = Intent(context, PaymentSpeakerForegroundService::class.java)
             runCatching {
                 context.stopService(intent)

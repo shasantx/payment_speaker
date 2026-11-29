@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -58,18 +59,20 @@ import com.paisabol.paymentspeaker.model.PaymentRecord
 import com.paisabol.paymentspeaker.model.SourceCategory
 import com.paisabol.paymentspeaker.ui.components.PaymentListRow
 import com.paisabol.paymentspeaker.ui.components.PaymentSourceAvatar
+import com.paisabol.paymentspeaker.ui.components.PillButtonVariant
 import com.paisabol.paymentspeaker.ui.components.PrimaryActionButton
 import com.paisabol.paymentspeaker.ui.components.TopIconButton
 import com.paisabol.paymentspeaker.ui.theme.BgCanvas
-import com.paisabol.paymentspeaker.ui.theme.BrassAccent
 import com.paisabol.paymentspeaker.ui.theme.DangerRed
 import com.paisabol.paymentspeaker.ui.theme.Hairline
 import com.paisabol.paymentspeaker.ui.theme.InkMuted
 import com.paisabol.paymentspeaker.ui.theme.InkPrimary
 import com.paisabol.paymentspeaker.ui.theme.InkSecondary
+import com.paisabol.paymentspeaker.ui.theme.OnYellowInk
 import com.paisabol.paymentspeaker.ui.theme.PositiveMint
 import com.paisabol.paymentspeaker.ui.theme.SurfaceCard
 import com.paisabol.paymentspeaker.ui.theme.SurfaceRaised
+import com.paisabol.paymentspeaker.ui.theme.YellowAccent
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -128,7 +131,7 @@ fun PaymentsListScreen(
             .background(BgCanvas)
             .statusBarsPadding()
     ) {
-        // Header
+        // Sangeet-style Header
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -149,13 +152,13 @@ fun PaymentsListScreen(
                     },
                     style = MaterialTheme.typography.bodyMedium.copy(
                         color = if (filtered.isEmpty()) InkSecondary else PositiveMint,
-                        fontWeight = FontWeight.Medium,
+                        fontWeight = FontWeight.SemiBold,
                         fontFeatureSettings = "tnum"
                     )
                 )
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 TopIconButton(
                     icon = if (searchVisible) Icons.Rounded.Close else Icons.Rounded.Search,
                     contentDescription = "Search payments",
@@ -175,29 +178,31 @@ fun PaymentsListScreen(
             }
         }
 
+        // Sangeet Spotlight-style Pill Search Bar
         AnimatedVisibility(visible = searchVisible) {
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
-                placeholder = { Text("Search", color = InkMuted) },
+                placeholder = { Text("Search amount, app, or sender", color = InkMuted) },
                 singleLine = true,
-                shape = RoundedCornerShape(10.dp),
+                shape = CircleShape,
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = BrassAccent,
+                    focusedBorderColor = YellowAccent,
                     unfocusedBorderColor = Hairline,
                     focusedContainerColor = SurfaceCard,
                     unfocusedContainerColor = SurfaceCard,
                     focusedTextColor = InkPrimary,
-                    unfocusedTextColor = InkPrimary
+                    unfocusedTextColor = InkPrimary,
+                    cursorColor = YellowAccent
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp)
-                    .padding(bottom = 12.dp)
+                    .padding(bottom = 14.dp)
             )
         }
 
-        // Control-radius filter tabs (consistent with 8-10dp control language)
+        // Sangeet 9999px Yellow Filter Pills
         LazyRow(
             contentPadding = PaddingValues(horizontal = 20.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -205,27 +210,27 @@ fun PaymentsListScreen(
         ) {
             items(SourceCategory.entries) { category ->
                 val selected = category == selectedCategory
-                val chipShape = RoundedCornerShape(8.dp)
                 Box(
                     modifier = Modifier
-                        .height(36.dp)
-                        .clip(chipShape)
-                        .background(if (selected) InkPrimary else SurfaceCard)
+                        .height(38.dp)
+                        .clip(CircleShape)
+                        .background(if (selected) YellowAccent else SurfaceCard)
                         .then(
                             if (!selected) {
-                                Modifier.border(width = 1.dp, color = Hairline, shape = chipShape)
+                                Modifier.border(width = 1.dp, color = Hairline, shape = CircleShape)
                             } else {
                                 Modifier
                             }
                         )
                         .clickable { selectedCategoryName = category.name }
-                        .padding(horizontal = 16.dp),
+                        .padding(horizontal = 18.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = category.label,
                         style = MaterialTheme.typography.labelLarge.copy(
-                            color = if (selected) BgCanvas else InkSecondary
+                            color = if (selected) OnYellowInk else InkSecondary,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
                         )
                     )
                 }
@@ -281,6 +286,8 @@ fun PaymentsListScreen(
                                     dayItems.sumOf { it.amount }
                                 ),
                                 style = MaterialTheme.typography.labelMedium.copy(
+                                    color = YellowAccent,
+                                    fontWeight = FontWeight.SemiBold,
                                     fontFeatureSettings = "tnum"
                                 )
                             )
@@ -338,7 +345,7 @@ fun PaymentsListScreen(
                         showClearDialog = false
                     }
                 ) {
-                    Text("Clear", color = DangerRed, fontWeight = FontWeight.Medium)
+                    Text("Clear", color = DangerRed, fontWeight = FontWeight.SemiBold)
                 }
             },
             dismissButton = {
@@ -368,7 +375,7 @@ private fun PaymentDetailSheet(
             .padding(bottom = 32.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        PaymentSourceAvatar(source = payment.source, modifier = Modifier.size(48.dp))
+        PaymentSourceAvatar(source = payment.source, modifier = Modifier.size(50.dp))
 
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -386,7 +393,7 @@ private fun PaymentDetailSheet(
             Icon(
                 imageVector = Icons.Rounded.Verified,
                 contentDescription = null,
-                tint = BrassAccent,
+                tint = YellowAccent,
                 modifier = Modifier.size(16.dp)
             )
             Text(
@@ -397,7 +404,7 @@ private fun PaymentDetailSheet(
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        val cardShape = RoundedCornerShape(12.dp)
+        val cardShape = RoundedCornerShape(16.dp)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -420,6 +427,7 @@ private fun PaymentDetailSheet(
         PrimaryActionButton(
             text = "Replay announcement",
             leadingIcon = Icons.AutoMirrored.Rounded.VolumeUp,
+            variant = PillButtonVariant.YELLOW_SOLID,
             onClick = onReplay
         )
 

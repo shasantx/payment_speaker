@@ -57,6 +57,7 @@ private fun PaisaBolRoot(viewModel: MainViewModel) {
     val payments by viewModel.payments.collectAsStateWithLifecycle()
     val todaySummary by viewModel.todaySummary.collectAsStateWithLifecycle()
     val permissionStatus by viewModel.permissionStatus.collectAsStateWithLifecycle()
+    val ttsStatus by viewModel.ttsStatus.collectAsStateWithLifecycle()
 
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -103,8 +104,10 @@ private fun PaisaBolRoot(viewModel: MainViewModel) {
                         todaySummary = todaySummary,
                         recentPayments = payments,
                         permissionStatus = permissionStatus,
+                        ttsStatus = ttsStatus,
                         onSetSpeakerEnabled = viewModel::setSpeakerEnabled,
                         onTestVoice = viewModel::testVoiceOnly,
+                        onStopVoice = viewModel::stopVoice,
                         onToggleVolumeBoost = viewModel::toggleAutoBoostVolume,
                         onCycleLanguage = viewModel::cycleLanguage,
                         onSelectLanguage = viewModel::setSpeechLanguage,

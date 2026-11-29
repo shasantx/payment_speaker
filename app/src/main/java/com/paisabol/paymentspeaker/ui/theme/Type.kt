@@ -15,44 +15,44 @@ val PlusJakartaSans = FontFamily(
     Font(R.font.plus_jakarta_sans_bold, FontWeight.Bold)
 )
 
-// Disciplined type scale: weights 400 and 500 (600 rare), zero negative tracking below 16sp
+// Crisp Sangeet-grade typography with Plus Jakarta Sans & tabular figures
 val PaisaBolTypography = Typography(
     displayLarge = TextStyle(
         fontFamily = PlusJakartaSans,
-        fontWeight = FontWeight.Medium,
+        fontWeight = FontWeight.Bold,
         fontSize = 36.sp,
-        lineHeight = 40.sp,
-        letterSpacing = (-0.7).sp,
+        lineHeight = 42.sp,
+        letterSpacing = (-0.8).sp,
         fontFeatureSettings = "tnum",
         color = InkPrimary
     ),
     headlineLarge = TextStyle(
         fontFamily = PlusJakartaSans,
-        fontWeight = FontWeight.Medium,
-        fontSize = 28.sp,
+        fontWeight = FontWeight.Bold,
+        fontSize = 26.sp,
         lineHeight = 32.sp,
-        letterSpacing = (-0.4).sp,
+        letterSpacing = (-0.5).sp,
         color = InkPrimary
     ),
     headlineMedium = TextStyle(
         fontFamily = PlusJakartaSans,
-        fontWeight = FontWeight.Medium,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 20.sp,
-        lineHeight = 24.sp,
-        letterSpacing = 0.sp,
+        lineHeight = 26.sp,
+        letterSpacing = (-0.2).sp,
         color = InkPrimary
     ),
     titleLarge = TextStyle(
         fontFamily = PlusJakartaSans,
-        fontWeight = FontWeight.Medium,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 18.sp,
         lineHeight = 24.sp,
-        letterSpacing = 0.sp,
+        letterSpacing = (-0.1).sp,
         color = InkPrimary
     ),
     titleMedium = TextStyle(
         fontFamily = PlusJakartaSans,
-        fontWeight = FontWeight.Medium,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 15.sp,
         lineHeight = 20.sp,
         letterSpacing = 0.sp,
@@ -76,7 +76,7 @@ val PaisaBolTypography = Typography(
     ),
     labelLarge = TextStyle(
         fontFamily = PlusJakartaSans,
-        fontWeight = FontWeight.Medium,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 14.sp,
         lineHeight = 20.sp,
         letterSpacing = 0.sp,
@@ -84,7 +84,7 @@ val PaisaBolTypography = Typography(
     ),
     labelMedium = TextStyle(
         fontFamily = PlusJakartaSans,
-        fontWeight = FontWeight.Normal,
+        fontWeight = FontWeight.Medium,
         fontSize = 12.sp,
         lineHeight = 16.sp,
         letterSpacing = 0.1.sp,

@@ -1,17 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Solid matte hardware charcoal background matching BgCanvas / SurfaceCard -->
+    <!-- Pure Sangeet Obsidian background -->
     <path
-        android:fillColor="#141413"
+        android:fillColor="#0F0F0F"
         android:pathData="M0,0h108v108h-108z" />
-    <!-- Subtle inner hardware plate -->
-    <path
-        android:fillColor="#1A1A18"
-        android:pathData="M24,18 L84,18 C87.3,18 90,20.7 90,24 L90,84 C90,87.3 87.3,90 84,90 L24,90 C20.7,90 18,87.3 18,84 L18,24 C18,20.7 20.7,18 24,18 Z"
-        android:strokeWidth="1"
-        android:strokeColor="#1FF2EFE9" />
+
+    <!-- Top-right glossy Electric Yellow silk wave (visible inside circular & squircle masks) -->
+    <path android:pathData="M48,0 L108,0 L108,54 C90,50 78,40 70,28 C62,18 55,8 48,0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="56"
+                android:startY="6"
+                android:endX="102"
+                android:endY="48"
+                android:type="linear">
+                <item android:color="#FFF066" android:offset="0.0" />
+                <item android:color="#FFD600" android:offset="0.48" />
+                <item android:color="#CC8E00" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Bottom-left glossy Electric Yellow silk wave (visible inside circular & squircle masks) -->
+    <path android:pathData="M0,54 C18,58 30,68 38,80 C46,90 53,100 60,108 L0,108 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="6"
+                android:startY="60"
+                android:endX="52"
+                android:endY="102"
+                android:type="linear">
+                <item android:color="#FFF066" android:offset="0.0" />
+                <item android:color="#FFD600" android:offset="0.48" />
+                <item android:color="#CC8E00" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
 </vector>

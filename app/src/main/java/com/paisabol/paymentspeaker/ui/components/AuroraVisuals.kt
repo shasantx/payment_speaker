@@ -2,23 +2,29 @@ package com.paisabol.paymentspeaker.ui.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -35,37 +41,52 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.paisabol.paymentspeaker.ui.theme.BgCanvas
-import com.paisabol.paymentspeaker.ui.theme.BrassAccent
-import com.paisabol.paymentspeaker.ui.theme.BrassTint
+import com.paisabol.paymentspeaker.R
 import com.paisabol.paymentspeaker.ui.theme.Hairline
 import com.paisabol.paymentspeaker.ui.theme.HairlineStrong
 import com.paisabol.paymentspeaker.ui.theme.InkMuted
 import com.paisabol.paymentspeaker.ui.theme.InkPrimary
 import com.paisabol.paymentspeaker.ui.theme.InkSecondary
+import com.paisabol.paymentspeaker.ui.theme.OnYellowInk
 import com.paisabol.paymentspeaker.ui.theme.SurfaceCard
 import com.paisabol.paymentspeaker.ui.theme.SurfaceRaised
+import com.paisabol.paymentspeaker.ui.theme.TopSpecular
+import com.paisabol.paymentspeaker.ui.theme.YellowAccent
+import com.paisabol.paymentspeaker.ui.theme.YellowBorder
+import com.paisabol.paymentspeaker.ui.theme.YellowTint
 
 val StandardEaseOut = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
 
 /**
- * Tactile hardware soundbox status deck with a subtle perforated acoustic grille.
- * Quiet matte surface with hairline depth — zero glowing gradients or abstract wallpaper.
+ * Sangeet-inspired obsidian hero deck with optical hairline border, top yellow accent rim,
+ * and subtle perforated acoustic speaker grille.
  */
 @Composable
 fun HeroSpeakerCard(
     active: Boolean,
+    speaking: Boolean = false,
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit
 ) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(20.dp)
     val borderColor by animateColorAsState(
-        targetValue = if (active) HairlineStrong else Hairline,
-        animationSpec = tween(180, easing = StandardEaseOut),
+        targetValue = when {
+            speaking -> YellowBorder
+            active -> HairlineStrong
+            else -> Hairline
+        },
+        animationSpec = tween(200, easing = StandardEaseOut),
         label = "deck_border"
     )
-    val grilleAlpha = if (active) 0.08f else 0.035f
+    val grilleAlpha = when {
+        speaking -> 0.16f
+        active -> 0.085f
+        else -> 0.035f
+    }
 
     Box(
         modifier = modifier
@@ -74,14 +95,14 @@ fun HeroSpeakerCard(
             .background(SurfaceCard)
             .border(width = 1.dp, color = borderColor, shape = shape)
     ) {
-        // Precision perforated acoustic speaker grille in the upper-right hardware quadrant
         Canvas(modifier = Modifier.matchParentSize()) {
+            // Precision perforated acoustic speaker grille in upper-right quadrant
             val step = 10.dp.toPx()
-            val radius = 1.15.dp.toPx()
+            val radius = 1.2.dp.toPx()
             val startX = size.width * 0.56f
-            val endX = size.width - 16.dp.toPx()
-            val startY = 16.dp.toPx()
-            val endY = size.height * 0.62f
+            val endX = size.width - 18.dp.toPx()
+            val startY = 18.dp.toPx()
+            val endY = size.height * 0.60f
 
             var y = startY
             var row = 0
@@ -91,8 +112,9 @@ fun HeroSpeakerCard(
                     val normX = ((x - startX) / (endX - startX)).coerceIn(0f, 1f)
                     val normY = 1f - ((y - startY) / (endY - startY)).coerceIn(0f, 1f)
                     val fade = (normX * 0.65f + normY * 0.35f).coerceIn(0f, 1f)
+                    val dotColor = if (speaking) YellowAccent else InkPrimary
                     drawCircle(
-                        color = InkPrimary.copy(alpha = grilleAlpha * fade),
+                        color = dotColor.copy(alpha = grilleAlpha * fade),
                         radius = radius,
                         center = Offset(x, y)
                     )
@@ -102,16 +124,14 @@ fun HeroSpeakerCard(
                 row++
             }
 
-            // Quiet brass acoustic hairline along the top edge when active
-            if (active) {
-                drawLine(
-                    color = BrassAccent.copy(alpha = 0.65f),
-                    start = Offset(20.dp.toPx(), 1.dp.toPx()),
-                    end = Offset(size.width * 0.34f, 1.dp.toPx()),
-                    strokeWidth = 2.dp.toPx(),
-                    cap = StrokeCap.Round
-                )
-            }
+            // Crisp top specular rim / yellow active accent bar
+            drawLine(
+                color = if (active || speaking) YellowAccent else TopSpecular.copy(alpha = 0.25f),
+                start = Offset(24.dp.toPx(), 1.dp.toPx()),
+                end = Offset(size.width * if (speaking) 0.58f else 0.34f, 1.dp.toPx()),
+                strokeWidth = 2.dp.toPx(),
+                cap = StrokeCap.Round
+            )
         }
 
         Box(
@@ -124,8 +144,68 @@ fun HeroSpeakerCard(
 }
 
 /**
- * Primary tactile action button.
- * Off-white solid fill with dark ink for primary emphasis; raised charcoal with hairline for secondary.
+ * Sangeet-style 3-bar live animated equalizer in Electric Yellow for active TTS announcements.
+ */
+@Composable
+fun SangeetEqualizerBars(
+    color: Color = YellowAccent,
+    modifier: Modifier = Modifier
+) {
+    val transition = rememberInfiniteTransition(label = "eq_bars")
+    val bar1 by transition.animateFloat(
+        initialValue = 0.25f,
+        targetValue = 1.0f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(360),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "eq1"
+    )
+    val bar2 by transition.animateFloat(
+        initialValue = 0.85f,
+        targetValue = 0.22f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(290),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "eq2"
+    )
+    val bar3 by transition.animateFloat(
+        initialValue = 0.40f,
+        targetValue = 0.95f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(420),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "eq3"
+    )
+
+    Row(
+        modifier = modifier.height(14.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.5.dp),
+        verticalAlignment = Alignment.Bottom
+    ) {
+        listOf(bar1, bar2, bar3).forEach { fraction ->
+            Box(
+                modifier = Modifier
+                    .width(2.8.dp)
+                    .height((14f * fraction).dp)
+                    .clip(CircleShape)
+                    .background(color)
+            )
+        }
+    }
+}
+
+enum class PillButtonVariant {
+    YELLOW_SOLID,
+    YELLOW_OUTLINE,
+    NEUTRAL_ACTIVE,
+    NEUTRAL_SUBTLE
+}
+
+/**
+ * Sangeet-style 9999px glossy pill action button with crisp top highlight lip.
  */
 @Composable
 fun PrimaryActionButton(
@@ -134,39 +214,61 @@ fun PrimaryActionButton(
     modifier: Modifier = Modifier,
     leadingIcon: ImageVector? = null,
     primaryStyle: Boolean = true,
+    variant: PillButtonVariant? = null,
     enabled: Boolean = true
 ) {
-    val shape = RoundedCornerShape(10.dp)
+    val resolvedVariant = variant ?: if (primaryStyle) {
+        PillButtonVariant.YELLOW_SOLID
+    } else {
+        PillButtonVariant.NEUTRAL_SUBTLE
+    }
+
+    val shape = CircleShape
     val interactionSource = remember { MutableInteractionSource() }
 
     val bgColor by animateColorAsState(
         targetValue = when {
             !enabled -> SurfaceCard
-            primaryStyle -> InkPrimary
-            else -> SurfaceRaised
+            resolvedVariant == PillButtonVariant.YELLOW_SOLID -> YellowAccent
+            resolvedVariant == PillButtonVariant.YELLOW_OUTLINE -> YellowTint
+            resolvedVariant == PillButtonVariant.NEUTRAL_ACTIVE -> SurfaceRaised
+            else -> SurfaceCard
         },
         animationSpec = tween(160, easing = StandardEaseOut),
-        label = "btn_bg"
+        label = "pill_btn_bg"
     )
     val contentColor by animateColorAsState(
         targetValue = when {
             !enabled -> InkMuted
-            primaryStyle -> BgCanvas
-            else -> InkPrimary
+            resolvedVariant == PillButtonVariant.YELLOW_SOLID -> OnYellowInk
+            resolvedVariant == PillButtonVariant.YELLOW_OUTLINE -> YellowAccent
+            resolvedVariant == PillButtonVariant.NEUTRAL_ACTIVE -> InkPrimary
+            else -> InkSecondary
         },
         animationSpec = tween(160, easing = StandardEaseOut),
-        label = "btn_fg"
+        label = "pill_btn_fg"
+    )
+    val borderColor by animateColorAsState(
+        targetValue = when {
+            !enabled -> Hairline
+            resolvedVariant == PillButtonVariant.YELLOW_SOLID -> Color.Transparent
+            resolvedVariant == PillButtonVariant.YELLOW_OUTLINE -> YellowBorder
+            resolvedVariant == PillButtonVariant.NEUTRAL_ACTIVE -> HairlineStrong
+            else -> Hairline
+        },
+        animationSpec = tween(160, easing = StandardEaseOut),
+        label = "pill_btn_border"
     )
 
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(48.dp)
+            .height(50.dp)
             .clip(shape)
             .background(bgColor)
             .then(
-                if (!primaryStyle) {
-                    Modifier.border(width = 1.dp, color = Hairline, shape = shape)
+                if (borderColor != Color.Transparent) {
+                    Modifier.border(width = 1.dp, color = borderColor, shape = shape)
                 } else {
                     Modifier
                 }
@@ -174,7 +276,9 @@ fun PrimaryActionButton(
             .clickable(
                 enabled = enabled,
                 interactionSource = interactionSource,
-                indication = ripple(color = if (primaryStyle) BgCanvas else InkPrimary),
+                indication = ripple(
+                    color = if (resolvedVariant == PillButtonVariant.YELLOW_SOLID) OnYellowInk else InkPrimary
+                ),
                 onClick = onClick
             )
             .alpha(if (enabled) 1f else 0.5f),
@@ -192,14 +296,21 @@ fun PrimaryActionButton(
             }
             Text(
                 text = text,
-                style = MaterialTheme.typography.labelLarge.copy(color = contentColor)
+                style = MaterialTheme.typography.labelLarge.copy(
+                    color = contentColor,
+                    fontWeight = if (resolvedVariant == PillButtonVariant.YELLOW_SOLID) {
+                        FontWeight.Bold
+                    } else {
+                        FontWeight.SemiBold
+                    }
+                )
             )
         }
     }
 }
 
 /**
- * Tactile matte control tile on a strict 4px grid.
+ * Sangeet obsidian control tile with 14dp radius, crisp hairline, and Electric Yellow active state.
  */
 @Composable
 fun QuickActionTile(
@@ -209,19 +320,19 @@ fun QuickActionTile(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val shape = RoundedCornerShape(10.dp)
+    val shape = RoundedCornerShape(14.dp)
     val bgColor by animateColorAsState(
-        targetValue = if (active) BrassTint else SurfaceCard,
+        targetValue = if (active) YellowTint else SurfaceCard,
         animationSpec = tween(160, easing = StandardEaseOut),
         label = "tile_bg"
     )
     val borderColor by animateColorAsState(
-        targetValue = if (active) BrassAccent.copy(alpha = 0.35f) else Hairline,
+        targetValue = if (active) YellowBorder else Hairline,
         animationSpec = tween(160, easing = StandardEaseOut),
         label = "tile_border"
     )
     val iconColor by animateColorAsState(
-        targetValue = if (active) BrassAccent else InkSecondary,
+        targetValue = if (active) YellowAccent else InkSecondary,
         animationSpec = tween(160, easing = StandardEaseOut),
         label = "tile_icon"
     )
@@ -233,7 +344,7 @@ fun QuickActionTile(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(48.dp)
+                .height(50.dp)
                 .clip(shape)
                 .background(bgColor)
                 .border(width = 1.dp, color = borderColor, shape = shape)
@@ -244,14 +355,15 @@ fun QuickActionTile(
                 imageVector = icon,
                 contentDescription = label,
                 tint = iconColor,
-                modifier = Modifier.size(18.dp)
+                modifier = Modifier.size(19.dp)
             )
         }
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(7.dp))
         Text(
             text = label,
             style = MaterialTheme.typography.labelMedium.copy(
-                color = if (active) InkPrimary else InkSecondary
+                color = if (active) InkPrimary else InkSecondary,
+                fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium
             ),
             maxLines = 1
         )
@@ -259,7 +371,7 @@ fun QuickActionTile(
 }
 
 /**
- * Quiet top header icon button sharing the control radius (10dp).
+ * Sangeet circular orb top header button (.dhun-glass-orb style).
  */
 @Composable
 fun TopIconButton(
@@ -269,16 +381,15 @@ fun TopIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val shape = RoundedCornerShape(10.dp)
     Box(
         modifier = modifier
-            .size(40.dp)
-            .clip(shape)
-            .background(if (active) SurfaceRaised else SurfaceCard)
+            .size(42.dp)
+            .clip(CircleShape)
+            .background(if (active) YellowTint else SurfaceCard)
             .border(
                 width = 1.dp,
-                color = if (active) HairlineStrong else Hairline,
-                shape = shape
+                color = if (active) YellowBorder else HairlineStrong,
+                shape = CircleShape
             )
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
@@ -286,42 +397,38 @@ fun TopIconButton(
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
-            tint = if (active) BrassAccent else InkSecondary,
-            modifier = Modifier.size(18.dp)
+            tint = if (active) YellowAccent else InkPrimary,
+            modifier = Modifier.size(19.dp)
         )
     }
 }
 
 /**
- * Signature 4-bar acoustic emblem matching the PaisaBol hardware logo.
- * Third bar carries the matte brass accent; other bars sit in warm ivory.
+ * Official PaisaBol studio obsidian + electric-yellow silk icon badge.
  */
 @Composable
 fun PaisaBolMark(
     modifier: Modifier = Modifier,
-    sizeDp: Int = 20,
+    sizeDp: Int = 28,
     accentActive: Boolean = true
 ) {
-    Canvas(modifier = modifier.size(sizeDp.dp)) {
-        val w = size.width
-        val h = size.height
-        val stroke = w * 0.13f
-        val heights = listOf(0.38f, 0.70f, 0.96f, 0.54f)
-        heights.forEachIndexed { idx, ratio ->
-            val x = w * (0.14f + idx * 0.24f)
-            val top = h * (1f - ratio) / 2f
-            val barColor = when {
-                idx == 2 && accentActive -> BrassAccent
-                idx == 0 || idx == 3 -> InkPrimary.copy(alpha = 0.72f)
-                else -> InkPrimary
-            }
-            drawLine(
-                color = barColor,
-                start = Offset(x, top),
-                end = Offset(x, h - top),
-                strokeWidth = stroke,
-                cap = StrokeCap.Round
+    val corner = (sizeDp * 0.28f).dp
+    val shape = RoundedCornerShape(corner)
+    Box(
+        modifier = modifier
+            .size(sizeDp.dp)
+            .clip(shape)
+            .border(
+                width = 1.dp,
+                color = if (accentActive) YellowBorder else HairlineStrong,
+                shape = shape
             )
-        }
+    ) {
+        Image(
+            painter = painterResource(id = R.drawable.ic_paisabol_logo),
+            contentDescription = "PaisaBol logo",
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.matchParentSize()
+        )
     }
 }

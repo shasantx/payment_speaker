@@ -9,6 +9,9 @@ import com.paisabol.paymentspeaker.domain.NepaliSpeechFormatter
 import com.paisabol.paymentspeaker.domain.PaymentDeduplicator
 import com.paisabol.paymentspeaker.domain.PaymentParser
 import com.paisabol.paymentspeaker.model.PaymentRecord
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import java.util.concurrent.Executors
 
 class PaymentNotificationListener : NotificationListenerService() {
@@ -18,6 +21,7 @@ class PaymentNotificationListener : NotificationListenerService() {
 
     override fun onListenerConnected() {
         super.onListenerConnected()
+        _isConnected.value = true
         val app = applicationContext as? PaisaBolApp ?: return
         if (app.settingsStore.current.speakerEnabled) {
             PaymentSpeakerForegroundService.start(app)
@@ -26,12 +30,14 @@ class PaymentNotificationListener : NotificationListenerService() {
 
     override fun onListenerDisconnected() {
         super.onListenerDisconnected()
+        _isConnected.value = false
         runCatching {
             requestRebind(ComponentName(this, PaymentNotificationListener::class.java))
         }
     }
 
     override fun onDestroy() {
+        _isConnected.value = false
         super.onDestroy()
         dbExecutor.shutdown()
     }
@@ -101,5 +107,10 @@ class PaymentNotificationListener : NotificationListenerService() {
         dbExecutor.execute {
             runCatching { app.paymentDatabase.insert(record) }
         }
+    }
+
+    companion object {
+        private val _isConnected = MutableStateFlow(false)
+        val isConnected: StateFlow<Boolean> = _isConnected.asStateFlow()
     }
 }

@@ -52,16 +52,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.paisabol.paymentspeaker.ui.components.PaisaBolMark
+import com.paisabol.paymentspeaker.ui.components.PillButtonVariant
 import com.paisabol.paymentspeaker.ui.components.PrimaryActionButton
 import com.paisabol.paymentspeaker.ui.components.StandardEaseOut
 import com.paisabol.paymentspeaker.ui.components.TopIconButton
 import com.paisabol.paymentspeaker.ui.theme.BgCanvas
-import com.paisabol.paymentspeaker.ui.theme.BrassAccent
 import com.paisabol.paymentspeaker.ui.theme.Hairline
 import com.paisabol.paymentspeaker.ui.theme.HairlineStrong
 import com.paisabol.paymentspeaker.ui.theme.InkMuted
@@ -71,6 +71,9 @@ import com.paisabol.paymentspeaker.ui.theme.PositiveMint
 import com.paisabol.paymentspeaker.ui.theme.PositiveTint
 import com.paisabol.paymentspeaker.ui.theme.SurfaceCard
 import com.paisabol.paymentspeaker.ui.theme.SurfaceRaised
+import com.paisabol.paymentspeaker.ui.theme.YellowAccent
+import com.paisabol.paymentspeaker.ui.theme.YellowBorder
+import com.paisabol.paymentspeaker.ui.theme.YellowTint
 import com.paisabol.paymentspeaker.util.PermissionHelper
 import com.paisabol.paymentspeaker.util.PermissionStatus
 
@@ -130,7 +133,7 @@ fun OnboardingScreen(
 }
 
 /**
- * Step 1 — Matte hardware welcome screen with an acoustic soundbox grille centerpiece.
+ * Step 1 — Sangeet obsidian welcome screen with the Electric Yellow studio soundbox hero.
  */
 @Composable
 private fun WelcomePage(onContinue: () -> Unit) {
@@ -144,32 +147,31 @@ private fun WelcomePage(onContinue: () -> Unit) {
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            PaisaBolMark(sizeDp = 20)
+            PaisaBolMark(sizeDp = 32)
             Text(
                 text = "PaisaBol",
                 style = MaterialTheme.typography.titleLarge
             )
         }
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(28.dp))
 
-        // Hardware acoustic soundbox visual moment
         SoundboxHardwareVisual(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
         )
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(28.dp))
 
         Text(
             text = "Payment speaker\nfor Nepal",
             style = MaterialTheme.typography.displayLarge
         )
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(10.dp))
 
         Text(
             text = "Speaks verified eSewa, Khalti and Nepali bank alerts aloud the moment they arrive",
@@ -180,18 +182,15 @@ private fun WelcomePage(onContinue: () -> Unit) {
 
         PrimaryActionButton(
             text = "Continue",
+            variant = PillButtonVariant.YELLOW_SOLID,
             onClick = onContinue
         )
     }
 }
 
-/**
- * Tactile matte counter soundbox graphic: perforated speaker grille, brass status LED,
- * and sample Nepali readout card. Grounded directly in the product's physical world.
- */
 @Composable
 private fun SoundboxHardwareVisual(modifier: Modifier = Modifier) {
-    val outerShape = RoundedCornerShape(16.dp)
+    val outerShape = RoundedCornerShape(20.dp)
     Box(
         modifier = modifier
             .clip(outerShape)
@@ -209,27 +208,40 @@ private fun SoundboxHardwareVisual(modifier: Modifier = Modifier) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(PositiveTint)
+                        .border(1.dp, PositiveMint.copy(alpha = 0.3f), CircleShape)
+                        .padding(horizontal = 10.dp, vertical = 5.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(8.dp)
+                            .size(7.dp)
                             .clip(CircleShape)
                             .background(PositiveMint)
                     )
                     Text(
                         text = "Offline soundbox",
-                        style = MaterialTheme.typography.labelMedium
+                        style = MaterialTheme.typography.labelMedium.copy(color = PositiveMint)
                     )
                 }
-                Text(
-                    text = "ne-NP",
-                    style = MaterialTheme.typography.labelMedium.copy(color = InkMuted)
-                )
+                Box(
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(SurfaceRaised)
+                        .border(1.dp, Hairline, CircleShape)
+                        .padding(horizontal = 10.dp, vertical = 5.dp)
+                ) {
+                    Text(
+                        text = "ne-NP",
+                        style = MaterialTheme.typography.labelMedium.copy(color = InkSecondary)
+                    )
+                }
             }
 
-            // Perforated speaker grille
+            // Perforated speaker grille with Electric Yellow focal center
             Canvas(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -254,12 +266,12 @@ private fun SoundboxHardwareVisual(modifier: Modifier = Modifier) {
                         val y = padY + r * stepY
                         val dist = kotlin.math.hypot(x - centerX, y - centerY)
                         val norm = 1f - (dist / maxDist).coerceIn(0f, 1f)
-                        val isCenterHighlight = r in 2..4 && c in 6..8
-                        val radius = (1.4f + norm * 1.4f).dp.toPx()
-                        val color = if (isCenterHighlight && c == 7 && r == 3) {
-                            BrassAccent
+                        val isCenterHighlight = r == 3 && c == 7
+                        val radius = (1.4f + norm * 1.6f).dp.toPx()
+                        val color = if (isCenterHighlight) {
+                            YellowAccent
                         } else {
-                            InkPrimary.copy(alpha = 0.08f + norm * 0.14f)
+                            InkPrimary.copy(alpha = 0.08f + norm * 0.16f)
                         }
                         drawCircle(
                             color = color,
@@ -270,13 +282,13 @@ private fun SoundboxHardwareVisual(modifier: Modifier = Modifier) {
                 }
             }
 
-            // Quiet sample readout strip
+            // Sample readout card
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(RoundedCornerShape(14.dp))
                     .background(SurfaceRaised)
-                    .border(width = 1.dp, color = Hairline, shape = RoundedCornerShape(10.dp))
+                    .border(width = 1.dp, color = Hairline, shape = RoundedCornerShape(14.dp))
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
@@ -306,9 +318,6 @@ private fun SoundboxHardwareVisual(modifier: Modifier = Modifier) {
     }
 }
 
-/**
- * Step 2 — Clear, scrollable overview of how PaisaBol operates.
- */
 @Composable
 private fun HowItWorksPage(
     onBack: () -> Unit,
@@ -334,7 +343,7 @@ private fun HowItWorksPage(
                 onClick = onBack
             )
             StepIndicators(current = 1, total = 3)
-            Spacer(modifier = Modifier.size(40.dp))
+            Spacer(modifier = Modifier.size(42.dp))
         }
 
         Column(
@@ -354,7 +363,7 @@ private fun HowItWorksPage(
                 style = MaterialTheme.typography.bodyLarge
             )
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(28.dp))
 
             TutorialRow(
                 icon = Icons.Rounded.VerifiedUser,
@@ -380,24 +389,24 @@ private fun HowItWorksPage(
 
             Row(
                 modifier = Modifier
-                    .height(44.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(SurfaceCard)
-                    .border(width = 1.dp, color = Hairline, shape = RoundedCornerShape(10.dp))
+                    .height(46.dp)
+                    .clip(CircleShape)
+                    .background(YellowTint)
+                    .border(width = 1.dp, color = YellowBorder, shape = CircleShape)
                     .clickable(onClick = onTestVoice)
-                    .padding(horizontal = 16.dp),
+                    .padding(horizontal = 18.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Icon(
                     imageVector = Icons.Rounded.PlayArrow,
                     contentDescription = null,
-                    tint = BrassAccent,
-                    modifier = Modifier.size(18.dp)
+                    tint = YellowAccent,
+                    modifier = Modifier.size(19.dp)
                 )
                 Text(
                     text = "Play sample Nepali voice",
-                    style = MaterialTheme.typography.labelLarge
+                    style = MaterialTheme.typography.labelLarge.copy(color = YellowAccent)
                 )
             }
 
@@ -406,6 +415,7 @@ private fun HowItWorksPage(
 
         PrimaryActionButton(
             text = "Continue",
+            variant = PillButtonVariant.YELLOW_SOLID,
             onClick = onContinue
         )
     }
@@ -427,10 +437,10 @@ private fun TutorialRow(
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = InkSecondary,
+            tint = YellowAccent,
             modifier = Modifier
                 .padding(top = 2.dp)
-                .size(18.dp)
+                .size(19.dp)
         )
         Column(modifier = Modifier.weight(1f)) {
             Text(
@@ -446,9 +456,6 @@ private fun TutorialRow(
     }
 }
 
-/**
- * Step 3 — Scrollable permission setup page with live status checks.
- */
 @Composable
 private fun PermissionsSetupPage(
     status: PermissionStatus,
@@ -477,7 +484,7 @@ private fun PermissionsSetupPage(
                 onClick = onBack
             )
             StepIndicators(current = 2, total = 3)
-            Spacer(modifier = Modifier.size(40.dp))
+            Spacer(modifier = Modifier.size(42.dp))
         }
 
         Column(
@@ -497,7 +504,7 @@ private fun PermissionsSetupPage(
                 style = MaterialTheme.typography.bodyLarge
             )
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(28.dp))
 
             PermissionListRow(
                 icon = Icons.Rounded.NotificationsActive,
@@ -532,6 +539,7 @@ private fun PermissionsSetupPage(
 
         PrimaryActionButton(
             text = if (status.notificationAccessGranted) "Get started" else "Open notification settings",
+            variant = PillButtonVariant.YELLOW_SOLID,
             onClick = {
                 if (status.notificationAccessGranted) onFinish()
                 else onGrantNotificationAccess()
@@ -548,9 +556,9 @@ private fun PermissionsSetupPage(
                     text = "Set up later",
                     style = MaterialTheme.typography.bodyMedium.copy(color = InkMuted),
                     modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(CircleShape)
                         .clickable(onClick = onFinish)
-                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                        .padding(horizontal = 14.dp, vertical = 8.dp)
                 )
             }
         }
@@ -568,21 +576,21 @@ fun PermissionListRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(12.dp))
             .clickable(onClick = onClick)
-            .padding(vertical = 16.dp, horizontal = 4.dp),
+            .padding(vertical = 15.dp, horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Box(
             modifier = Modifier
-                .size(40.dp)
-                .clip(RoundedCornerShape(10.dp))
+                .size(42.dp)
+                .clip(RoundedCornerShape(12.dp))
                 .background(if (granted) PositiveTint else SurfaceCard)
                 .border(
                     width = 1.dp,
-                    color = if (granted) PositiveMint.copy(alpha = 0.25f) else Hairline,
-                    shape = RoundedCornerShape(10.dp)
+                    color = if (granted) PositiveMint.copy(alpha = 0.3f) else Hairline,
+                    shape = RoundedCornerShape(12.dp)
                 ),
             contentAlignment = Alignment.Center
         ) {
@@ -590,7 +598,7 @@ fun PermissionListRow(
                 imageVector = if (granted) Icons.Rounded.Check else icon,
                 contentDescription = null,
                 tint = if (granted) PositiveMint else InkSecondary,
-                modifier = Modifier.size(18.dp)
+                modifier = Modifier.size(19.dp)
             )
         }
 
@@ -609,7 +617,8 @@ fun PermissionListRow(
         Text(
             text = if (granted) "Allowed" else "Enable",
             style = MaterialTheme.typography.labelMedium.copy(
-                color = if (granted) PositiveMint else BrassAccent
+                color = if (granted) PositiveMint else YellowAccent,
+                fontWeight = FontWeight.SemiBold
             )
         )
     }
@@ -623,9 +632,9 @@ private fun StepIndicators(current: Int, total: Int) {
             Box(
                 modifier = Modifier
                     .height(4.dp)
-                    .width(if (active) 20.dp else 8.dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(if (active) BrassAccent else InkMuted.copy(alpha = 0.4f))
+                    .width(if (active) 24.dp else 8.dp)
+                    .clip(CircleShape)
+                    .background(if (active) YellowAccent else InkMuted.copy(alpha = 0.45f))
             )
         }
     }

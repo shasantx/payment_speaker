@@ -4,33 +4,24 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Signature 4-bar PaisaBol acoustic emblem in warm ivory + matte Nepali brass -->
-    <!-- Bar 1 -->
+    <!-- Pure white geometric speaker body matching PaisaBol studio logo -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M32,46.5 L40.5,46.5 L53,35.5 L53,72.5 L40.5,61.5 L32,61.5 Z" />
+
+    <!-- Inner soundwave arc -->
     <path
         android:fillColor="#00000000"
-        android:pathData="M34.5,45.5 L34.5,62.5"
-        android:strokeWidth="6.2"
-        android:strokeColor="#B8F2EFE9"
-        android:strokeLineCap="round" />
-    <!-- Bar 2 -->
+        android:pathData="M59.5,44.5 A13.5,13.5 0 0,1 59.5,63.5"
+        android:strokeWidth="4.2"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="butt" />
+
+    <!-- Outer soundwave arc -->
     <path
         android:fillColor="#00000000"
-        android:pathData="M47.5,38 L47.5,70"
-        android:strokeWidth="6.2"
-        android:strokeColor="#F2EFE9"
-        android:strokeLineCap="round" />
-    <!-- Bar 3 (tallest — warm brass accent) -->
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M60.5,32 L60.5,76"
-        android:strokeWidth="6.2"
-        android:strokeColor="#E5A93C"
-        android:strokeLineCap="round" />
-    <!-- Bar 4 -->
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M73.5,42 L73.5,66"
-        android:strokeWidth="6.2"
-        android:strokeColor="#B8F2EFE9"
-        android:strokeLineCap="round" />
+        android:pathData="M66,38.5 A21.5,21.5 0 0,1 66,69.5"
+        android:strokeWidth="4.2"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="butt" />
 </vector>
